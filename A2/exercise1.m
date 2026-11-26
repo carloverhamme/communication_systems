@@ -275,3 +275,35 @@ grid on; xlim([0 200]); ylim([0 52]);
 xlabel('K'); ylabel('bound');
 title('Bounds and Truncated Gold Code r_M for N = 126');
 legend('Sidelnikov binary', 'Welch original', 'Welch formula', 'Welch sqrt(N)', 'Truncated Gold r_M (K=129)', 'Location', 'NorthWest');
+
+
+%% Part 5
+clear; clc; close all;
+
+N = 128;
+K = 128;
+
+% Q18+Q19
+H = hadamard(N);
+
+G_zero = H * H'; % should be 128 *I_128
+off_diag_max = max(max(abs(G_zero - N * eye(N))));
+fprintf('Max off-diagonal inner product at tau = 0: %d\n', off_diag_max); % 0
+
+% Q20
+r_A = 0;
+r_C = 0;
+for i = 1:K
+    for tau = 1:(N - 1)
+        r_A = max(r_A, abs(sum(H(i, :) .* circshift(H(i, :), -tau))));
+    end
+    for j = (i + 1):K
+        for tau = 0:(N - 1)
+            r_C = max(r_C, abs(sum(H(i, :) .* circshift(H(j, :), -tau))));
+        end
+    end
+end
+r_M = max(r_A, r_C);
+fprintf('r_A = %d, r_C = %d, r_M = %d\n', r_A, r_C, r_M);
+
+% Q21 Bounds: See earlier already
